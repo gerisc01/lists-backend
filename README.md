@@ -3,13 +3,16 @@
 The HTTP API behind [games-lists](https://github.com/gerisc01/games-lists): a catalog of things worth
 spending time on, and a week planner. Sinatra on Ruby 3.4.2, JSON files for storage.
 
+Needs two repos cloned side by side: this one and games-lists as `../games-lists`. Issues for both
+live in games-lists. Where things live and how to contribute: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 | Read | For |
 |---|---|
 | [API.md](API.md) | every endpoint, for a client — refresh with `/api-docs` |
 | [SCHEMA.md](SCHEMA.md) | how types, validation, and storage come from the `ruby-schema` gem |
 | [STYLE_GUIDE.md](STYLE_GUIDE.md) | how code is shaped |
 | [PR_GUIDE.md](PR_GUIDE.md) | PR size and template |
-| [games-lists NEXT.md](../games-lists/NEXT.md) · [issues](https://github.com/gerisc01/games-lists/issues?q=label%3Abe) | what's next; the backlog is issues labelled `be` |
+| [games-lists NEXT.md](https://github.com/gerisc01/games-lists/blob/main/NEXT.md) · [issues](https://github.com/gerisc01/games-lists/issues?q=label%3Abe) | what's next; the backlog is issues labelled `be` |
 
 ## Run
 
@@ -98,17 +101,3 @@ Easy to miss:
 | `SCENARIO_STORAGE=true` | `scenarios/data/` (or `SCENARIO_DATA_DIR`) | scenario server |
 
 `data/` and `scenarios/data/` are gitignored — copy them before running a migration with `--apply`.
-
-## Where changes go
-
-| Change | Where |
-|---|---|
-| A field on a type | `src/type/<type>.rb` |
-| A new type | `src/type/` (model on `item.rb`), `require_relative` it where it's used, then a `src/api/<type>_api.rb` — `*_api.rb` files load automatically |
-| A route | `src/api/<resource>_api.rb` |
-| Business logic | `src/actions/`; register it in `item_actions.rb` only if an Action step should call it |
-| A template field type | `src/type/template_types/`, required in `src/base_api.rb` |
-| Search | `src/query/` — `parser.rb` → `evaluator.rb` → `search.rb` |
-| Error → status mapping | `src/exceptions.rb`, `src/exceptions_api.rb` |
-| Boot | `BaseApi.start` in `src/base_api.rb` |
-| Seed data | `scenarios/checkpoints/`, `api_seeds/` |

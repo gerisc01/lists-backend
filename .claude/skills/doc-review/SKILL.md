@@ -1,6 +1,6 @@
 ---
 name: doc-review
-description: "Review docs on the branch diff (or a given path, or a plan in the session): does this change need a doc update, is each doc true against the code, and does it follow CLAUDE.md § How to write here. Applies the clear fixes; reports the rest."
+description: "Review docs on the branch diff (or a given path, or a plan in the session): does this change need a doc update, is each doc true against the code, and does it follow AGENTS.md § Writing. Applies the clear fixes; reports the rest."
 model: sonnet
 allowed-tools: "Bash, Read, Edit, Grep, Glob"
 ---
@@ -23,12 +23,14 @@ table or diagram.
 
 | Doc | Owns | Reader |
 |---|---|---|
-| `README.md` | run, test, how it works, where changes go | anyone starting work |
+| `README.md` | run, test, how it works | anyone starting work |
 | `SCHEMA.md` | what the `ruby-schema` gem generates for a type | anyone touching `src/type/` |
 | `API.md` | every endpoint — kept current by `/api-docs` | client authors |
 | `STYLE_GUIDE.md` | how code is shaped | author, `/style-review` |
 | `PR_GUIDE.md` | PR size, branch names, description template | author |
-| `CLAUDE.md` | rules for agents, tooling | agents |
+| `CONTRIBUTING.md` | the two-repo layout, which guide when, folder map | anyone starting work |
+| `AGENTS.md` | rules, writing, tooling | agents and people |
+| `CLAUDE.md` | `@AGENTS.md` plus Claude-only skills and working style | Claude Code |
 
 A fact lives in one doc; the others link to it. Next steps and the backlog live in `../games-lists`
 (`NEXT.md`, issues labelled `be`), not here.
@@ -38,7 +40,7 @@ A fact lives in one doc; the others link to it. Next steps and the backlog live 
 **On a diff:**
 
 1. **Does the change need a doc update?** For each changed code file, find the doc sections that
-   describe it: the `README.md` "Where changes go" row and "How it works" table, `SCHEMA.md`, any path or symbol
+   describe it: the `CONTRIBUTING.md` § Map line, the `README.md` "How it works" table, `SCHEMA.md`, any path or symbol
    named in a doc (`grep`). Then ask:
    - Does a doc now say something false? (renamed file, moved responsibility, new route branch)
    - Does the change add something a doc's table or diagram lists? (a new layer, screen, pattern)
@@ -53,7 +55,7 @@ A fact lives in one doc; the others link to it. Next steps and the backlog live 
 2. **Check the rules:**
    - Current state only — no history, "used to", dates, or decision logs.
    - In the doc that owns it — otherwise move it and link.
-   - `CLAUDE.md` § How to write here: a table or example over narrating prose; one recommendation,
+   - `AGENTS.md` § Writing: a table or example over narrating prose; one recommendation,
      not a survey; explained once; no pre-empted follow-ups.
 
 **On a plan:** only the writing rules.
