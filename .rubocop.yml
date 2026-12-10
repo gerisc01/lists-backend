@@ -1,0 +1,22 @@
+# Bugs only, no style. CI runs it on changed files: scripts/check.sh.
+AllCops:
+  TargetRubyVersion: 3.4
+  NewCops: enable
+  DisabledByDefault: true
+  SuggestExtensions: false
+  Exclude:
+    - 'vendor/**/*'
+    - 'data*/**/*'
+    - 'e2e-data/**/*'
+    - 'scenarios/data/**/*'
+
+Lint:
+  Enabled: true
+
+# Style in Lint's clothing: quoting, parentheses, file modes.
+Lint/SymbolConversion: { Enabled: false }
+Lint/AmbiguousBlockAssociation: { Enabled: false }
+Lint/AmbiguousOperatorPrecedence: { Enabled: false }
+Lint/RedundantStringCoercion: { Enabled: false }
+Lint/ScriptPermission: { Enabled: false }
+Lint/NonAtomicFileOperation: { Enabled: false }
