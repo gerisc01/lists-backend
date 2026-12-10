@@ -46,6 +46,9 @@ bundle exec rake test                                   # always bundle exec —
 ./test.sh placements_api_test test_assign_is_idempotent # one test
 ```
 
+Static checks on what changed since `main`, the same ones CI runs on each PR: `scripts/check.sh [base]`
+(RuboCop, bug-finding `Lint` cops only; see `.rubocop.yml`).
+
 - Tests subclass `MinitestWrapper`, which sets `TEST_STORAGE` and clears `data-test/` and the day
   cache after each test.
 - API tests load `test/test-api.rb`, a trimmed `Api` with **no auth and no CORS**. So

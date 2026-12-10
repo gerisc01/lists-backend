@@ -14,5 +14,5 @@ gem 'sinatra-cors'
 gem "rackup"
 gem 'rake', :require => false
 
-# Local Gems
-gem 'ruby-schema'
+gem 'ruby-schema', git: 'https://github.com/gerisc01/ruby-schema', ref: '4216b2fa98ae8b3715465d5d95b6f81f9b8a77e3'
+gem 'rubocop', require: false
