@@ -32,7 +32,7 @@ and the code disagree, the code wins.
 ## Full regeneration
 
 Launch a `general-purpose` agent, `model: sonnet` — the delta-sync rules and recurrence shapes carry
-too much meaning for a smaller model. It reads `src/` and writes `API.md` with:
+too much meaning for a smaller model. No agents in your tool: do it yourself. It reads `src/` and writes `API.md` with:
 
 | Section | Must include |
 |---|---|

@@ -13,6 +13,9 @@ guide to read when. Read the map before searching; open a guide only when the ta
   label, a `Done when:` line, and a `loe:S/M/L` label.
 - **Docs describe the current state only.** No history, no "we used to", no decision logs. When code
   changes what `README.md`, `SCHEMA.md`, `API.md`, or the map says, update them in the same PR.
+- **Skills** live in `.agents/skills/` (`.claude/skills` links there). Where a skill starts an
+  agent, names a model, or reports through `ReportFindings`, that's a Claude Code feature: without
+  it, do the step yourself and report findings as `file:line | finding | fix`.
 - **Comments are rare.** Only for the unusual or easy-to-miss, ≤ 2 lines. Never design rationale,
   refactor steps, PR numbers, or doc references. A script's header may run longer when it's the
   script's README.
