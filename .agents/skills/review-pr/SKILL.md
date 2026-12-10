@@ -25,10 +25,12 @@ One command for "is this branch ready?". Correctness is `/code-review`, run sepa
 
 1. **Scope.** `git diff --name-only main...HEAD` plus uncommitted changes. Nothing changed → stop.
 2. **Review.** Launch three `general-purpose` agents in one message, `model: sonnet`. Each prompt:
-   > Read `.claude/skills/<name>/SKILL.md` and follow it with `--report` on the branch diff
+   > Read `.agents/skills/<name>/SKILL.md` and follow it with `--report` on the branch diff
    > (`main...HEAD` plus uncommitted changes). Edit nothing. Return only a list of findings, one
    > per line: `file:line | finding | fix | applied-or-you`, where `applied` means the skill marks
    > this kind of fix as applied.
+
+   No agents in your tool: follow the three skills yourself, one after another.
 3. **Merge.** Group by file. Two findings on the same lines are one finding — keep the more
    specific fix. A comment review "tangled code" note and a style "readability" finding merge
    into the style one.

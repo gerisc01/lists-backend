@@ -36,7 +36,8 @@ One line per folder: what goes there and what doesn't.
 
 | Folder | Holds |
 |---|---|
-| `.claude/` | Claude Code review skills. Optional; they check against the guides above. |
+| `.agents/` | Skills: step-by-step reviews and doc refreshes for any agent tool, built on the guides and `scripts/`. |
+| `.claude/` | `skills` links to `.agents/skills` for Claude Code. On Windows, clone with `core.symlinks=true`. |
 | `api_seeds/` | Sample seed data. |
 | `bin/` | Data migrations and `reconcile_loop.sh`. Each script's header says how to run it. |
 | `scenarios/` | The scenario server and its `checkpoints/`, restored on boot. |
