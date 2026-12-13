@@ -40,7 +40,7 @@ One line per folder: what goes there and what doesn't.
 | `api_seeds/` | Sample seed data. |
 | `bin/` | Data migrations and `reconcile_loop.sh`. Each script's header says how to run it. |
 | `scenarios/` | The scenario server and its `checkpoints/`, restored on boot. |
-| `scripts/` | Dev tooling: `instance_loop.rb`, `comment_audit.rb`. The API never loads it. |
+| `scripts/` | Dev tooling: `check.sh`, `doc_check.rb`, `instance_loop.rb`, `comment_audit.rb`. The API never loads it. |
 | `src/` | The API. Boot is `BaseApi.start` in `base_api.rb`; errors map to statuses in `exceptions*.rb`. |
 | `src/actions/` | Business logic. Register in `item_actions.rb` only if an Action step should call it. |
 | `src/api/` | Routes, one `<resource>_api.rb` each; `*_api.rb` files load automatically. |
@@ -56,4 +56,5 @@ One line per folder: what goes there and what doesn't.
 | Command | Checks |
 |---|---|
 | `./test.sh` | all tests, one file, or one test — always via `bundle exec` |
+| `scripts/check.sh` | what CI checks on each PR: RuboCop Lint on changed Ruby, dead references in docs |
 | `ruby scripts/comment_audit.rb --leads` | comments naming things that no longer exist |
