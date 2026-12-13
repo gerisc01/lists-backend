@@ -1,6 +1,7 @@
 #!/usr/bin/env ruby
 # Flags docs that point at files that aren't there: relative markdown links, and backticked repo
-# paths (`src/...`, `test/...`). Paths into ../games-lists are checked only when it's cloned.
+# paths (`src/...`, `test/...`). Git-ignored paths (runtime data) pass, and paths into
+# ../games-lists are checked only when it's cloned.
 #
 #   ruby scripts/doc_check.rb    every tracked .md file; exits 1 on any dead reference
 
@@ -14,7 +15,8 @@ docs = Dir.chdir(ROOT) { `git ls-files '*.md'`.split("\n") }
 def exists?(from, ref)
   target = File.expand_path(ref.split('#').first, from)
   return true if target.start_with?(FRONTEND + '/') && !Dir.exist?(FRONTEND)
-  File.exist?(target)
+  # Keep a trailing slash: an ignore rule like `data/` matches only folders.
+  File.exist?(target) || system('git', 'check-ignore', '-q', target + ref[%r{/\z}].to_s, chdir: ROOT)
 end
 
 dead = []
