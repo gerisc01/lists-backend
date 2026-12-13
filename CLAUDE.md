@@ -12,4 +12,4 @@
 
 Next steps go in `../games-lists/NEXT.md` or an issue, never in memory.
 
-A repeated task that needs judgment, not just a script, becomes a skill in `.claude/skills/`.
+A repeated task that needs judgment, not just a script, becomes a skill in `.agents/skills/`.
