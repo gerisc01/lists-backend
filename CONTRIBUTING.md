@@ -17,7 +17,7 @@ the front door. Backend issues live in
 1. Clone both repos into the same folder.
 2. Run and test: [README.md](README.md).
 3. Pick work: [NEXT.md](https://github.com/gerisc01/games-lists/blob/main/NEXT.md), or a `be` issue.
-4. Before a PR: the [rules](AGENTS.md#rules), then [PR_GUIDE.md](PR_GUIDE.md).
+4. Before a PR: the [rules](AGENTS.md#rules), then [PR_GUIDE.md](PR_GUIDE.md), then `scripts/check.sh`.
 
 ## Guides
 
@@ -25,10 +25,9 @@ the front door. Backend issues live in
 |---|---|
 | Finding where something lives | [§ Map](#map) below |
 | How a request flows, the model | [README.md § How it works](README.md#how-it-works) |
-| Adding or changing an endpoint | [API.md](API.md) — every endpoint |
+| Adding or changing an endpoint | [API.md](API.md) — every endpoint; refresh it with the `api-docs` skill in `.agents/skills/` |
 | Touching a type | [SCHEMA.md](SCHEMA.md) |
 | Writing code | [STYLE_GUIDE.md](STYLE_GUIDE.md) |
-| Committing or opening a PR | [PR_GUIDE.md](PR_GUIDE.md) |
 
 ## Map
 
@@ -38,6 +37,7 @@ One line per folder: what goes there and what doesn't.
 |---|---|
 | `.agents/` | Skills: step-by-step reviews and doc refreshes for any agent tool, built on the guides and `scripts/`. |
 | `.claude/` | `skills` links to `.agents/skills` for Claude Code. On Windows, clone with `core.symlinks=true`. |
+| `.github/` | CI: `workflows/checks.yml` runs the tests and `scripts/check.sh` on each PR. |
 | `api_seeds/` | Sample seed data. |
 | `bin/` | Data migrations and `reconcile_loop.sh`. Each script's header says how to run it. |
 | `scenarios/` | The scenario server and its `checkpoints/`, restored on boot. |
