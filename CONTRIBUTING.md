@@ -35,9 +35,9 @@ One line per folder: what goes there and what doesn't.
 
 | Folder | Holds |
 |---|---|
-| `.agents/` | Skills: step-by-step reviews and doc refreshes for any agent tool, built on the guides and `scripts/`. |
+| `.agents/` | Skills for any agent tool: `review` (its `checklist.md` also drives PR-Agent) and `api-docs`. |
 | `.claude/` | `skills` links to `.agents/skills` for Claude Code. On Windows, clone with `core.symlinks=true`. |
-| `.github/` | CI: `workflows/checks.yml` runs the tests and `scripts/check.sh` on each PR. |
+| `.github/` | CI: `checks.yml` runs the tests and `scripts/check.sh` on each PR; `pr-review.yml` runs PR-Agent. |
 | `api_seeds/` | Sample seed data. |
 | `bin/` | Data migrations and `reconcile_loop.sh`. Each script's header says how to run it. |
 | `scenarios/` | The scenario server and its `checkpoints/`, restored on boot. |

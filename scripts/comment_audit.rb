@@ -1,6 +1,6 @@
 #!/usr/bin/env ruby
 # Ranks comments against the house rule (rare, ≤ 2 lines, no history), and proves a comment-only
-# cleanup changed no code. Output is leads for /comment-review, never verdicts.
+# cleanup changed no code. Output is leads for a reviewer, never verdicts.
 #
 #   ruby scripts/comment_audit.rb                 summary + worst files (src/, bin/, test/, scripts/)
 #   ruby scripts/comment_audit.rb src/actions     limit to paths

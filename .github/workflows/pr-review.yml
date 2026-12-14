@@ -1,0 +1,55 @@
+name: PR review
+
+# PR-Agent on an OpenRouter model, with .agents/skills/review/checklist.md as its instructions.
+# Runs when a PR from this repo opens or leaves draft, and on a `/review` comment from a collaborator.
+on:
+  pull_request:
+    types: [opened, ready_for_review]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: pr-review-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: >-
+      (github.event_name == 'pull_request'
+        && !github.event.pull_request.draft
+        && github.event.pull_request.head.repo.full_name == github.repository)
+      || (github.event_name == 'issue_comment'
+        && github.event.issue.pull_request
+        && startsWith(github.event.comment.body, '/review')
+        && contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The checklist comes from main, so a PR can't rewrite its own review instructions.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: .agents/skills/review/checklist.md
+          sparse-checkout-cone-mode: false
+      - name: Load the checklist
+        run: |
+          {
+            echo 'PR_REVIEWER__EXTRA_INSTRUCTIONS<<CHECKLIST_END'
+            cat .agents/skills/review/checklist.md 2>/dev/null || echo 'Catch what a careful human reviewer would.'
+            echo 'CHECKLIST_END'
+          } >> "$GITHUB_ENV"
+      - uses: docker://pragent/pr-agent:0.51.0-github_action
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPENROUTER__KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CONFIG__MODEL: openrouter/deepseek/deepseek-v4-flash
+          CONFIG__FALLBACK_MODELS: '[]'
+          CONFIG__CUSTOM_MODEL_MAX_TOKENS: '64000'
+          GITHUB_ACTION_CONFIG__AUTO_REVIEW: 'true'
+          GITHUB_ACTION_CONFIG__AUTO_DESCRIBE: 'false'
+          GITHUB_ACTION_CONFIG__AUTO_IMPROVE: 'false'
