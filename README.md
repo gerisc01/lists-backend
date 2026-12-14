@@ -3,8 +3,8 @@
 The HTTP API behind [games-lists](https://github.com/gerisc01/games-lists): a catalog of things worth
 spending time on, and a week planner. Sinatra on Ruby 3.4.2, JSON files for storage.
 
-Needs two repos cloned side by side: this one and games-lists as `../games-lists`. Issues for both
-live in games-lists. Where things live and how to contribute: [CONTRIBUTING.md](CONTRIBUTING.md).
+Needs two repos cloned side by side: this one and games-lists as `../games-lists`. Where things live
+and how to contribute: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 | Read | For |
 |---|---|
