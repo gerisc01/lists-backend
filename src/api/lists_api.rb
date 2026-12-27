@@ -34,7 +34,9 @@ class Api < Sinatra::Base
 
   put '/api/lists/:listId/addItem/:itemId' do
     item = ItemGeneric.get(params['itemId'])
+    raise ListError::NotFound, "Item (#{params['itemId']}) Not Found" if item.nil?
     list = List.get(params['listId'])
+    raise ListError::NotFound, "List (#{params['listId']}) Not Found" if list.nil?
     list.add_item_with_template_ref(item)
     list.save!
     status 200
@@ -42,7 +44,9 @@ class Api < Sinatra::Base
 
   put '/api/lists/:listId/removeItem/:itemId' do
     item = ItemGeneric.get(params['itemId'])
+    raise ListError::NotFound, "Item (#{params['itemId']}) Not Found" if item.nil?
     list = List.get(params['listId'])
+    raise ListError::NotFound, "List (#{params['listId']}) Not Found" if list.nil?
     list.remove_item_with_template_ref(item)
     list.save!
     status 200
@@ -78,6 +82,7 @@ class Api < Sinatra::Base
     end
     item = ItemGeneric.from_schema_object(json)
     list = List.get(list_id)
+    raise ListError::NotFound, "List (#{list_id}) Not Found" if list.nil?
     list.add_item_with_template_ref(item)
     list.save!
     status 201
@@ -89,9 +94,9 @@ class Api < Sinatra::Base
       raise ListError::BadRequest, "listId and itemId required"
     end
     list = List.get(params['listId'])
-    raise ListError::NotFound, "List (#{id}) Not Found" if list.nil?
+    raise ListError::NotFound, "List (#{params['listId']}) Not Found" if list.nil?
     item = ItemGeneric.get(params['itemId'])
-    raise ListError::NotFound, "Item (#{id}) Not Found" if item.nil?
+    raise ListError::NotFound, "Item (#{params['itemId']}) Not Found" if item.nil?
     item.merge!(get_json_payload(request))
     item.add_template(list.template) if list.template && (item.templates.nil? || !item.templates.include?(list.template))
     item.validate
@@ -104,6 +109,7 @@ class Api < Sinatra::Base
     json = get_json_payload(request)
     list_id = params['listId']
     list = List.get(list_id)
+    raise ListError::NotFound, "List (#{list_id}) Not Found" if list.nil?
     action = Action.new(json)
     action.save!
     list.add_action(action)

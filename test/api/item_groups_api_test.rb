@@ -66,4 +66,12 @@ class ItemGroupsApiTest < MinitestWrapper
     put '/api/itemGroups/g2/removeItem/i3'
     assert_equal 400, last_response.status
   end
+
+  def test_unknown_group_failure
+    %w[addItem removeItem].each do |change|
+      put "/api/itemGroups/NOT_FOUND/#{change}/i1"
+      assert_equal 404, last_response.status
+      assert_equal 'ItemGroup (NOT_FOUND) Not Found', JSON.parse(last_response.body)['message']
+    end
+  end
 end

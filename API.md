@@ -97,7 +97,7 @@ The underlying store query filters by `since` (`clazz.list(since:, include_delet
 
 | Condition | HTTP Status | Body |
 |---|---|---|
-| Object not found | `404` | _(empty)_ |
+| Object not found | `404` | [`{error, message}`](#3-error-response-format) |
 | `since` provided AND `instance.json['updated_at'] < since` | `204` | _(empty)_ |
 | Otherwise | `200` | Full object JSON |
 
@@ -128,7 +128,7 @@ Confirmed in `src/exceptions_api.rb`.
 | `400` | `"Bad Request"` | `"Validation Exception"` | `ListError::Validation` or the gem's `Schema::ValidationError` (schema/template validation failure) |
 | `400` | `"Bad Request"` | `"Bad Request Error"` | `ListError::BadRequest` (general) |
 | `401` | `"Unauthorized"` | _(absent)_ | Missing/invalid `ACCOUNT_ID` (handled inline via `halt`, not this error map) |
-| `404` | `"Not Found"` | _(absent)_ | `ListError::NotFound` |
+| `404` | `"Not Found"` | _(absent)_ | `ListError::NotFound`, or no route for the path and method (`Sinatra::NotFound`) |
 | `500` | `"Internal Server Error"` | _(absent)_ | Any other unhandled exception |
 
 ```json
@@ -193,7 +193,7 @@ See [CollectionGroup shape](#collectiongroup-shape).
 | `POST` | `/api/collections` | Create |
 | `PUT` | `/api/collections/:collectionId` | Update |
 | `DELETE` | `/api/collections/:collectionId` | Delete |
-| `GET` | `/api/collections/:collectionId/listItems` | All items across all lists in the collection (deduped, recursively includes group members via `children`). Supports `?since=`. |
+| `GET` | `/api/collections/:collectionId/listItems` | All items across all lists in the collection (deduped, recursively includes group members via `children`). Supports `?since=`. `404` if the collection doesn't exist. |
 | `DELETE` | `/api/collections/:collectionId/actions/:actionId` | Cascade-remove an action from the collection, all its lists, and all `collection.groups[].actions`. `404` if collection missing, `400` if action not on the collection. |
 | `DELETE` | `/api/collections/:collectionId/templates/:templateId` | Cascade-remove a template: clears `list.template` on any list using it and strips the template from every item in that list, then removes it from `collection.templates`. |
 | `DELETE` | `/api/collections/:collectionId/tags/:tagId` | Cascade-remove a tag from every `Item` in every list of the collection, including items nested inside `ItemGroup.group`, then from `collection.tags`. |
@@ -213,11 +213,11 @@ See [Collection shape](#collection-shape).
 | `GET` / `POST` / `DELETE` | `/api/lists[/:listId]` | Standard CRUD |
 | `PUT` | `/api/lists/:listId` | Standard update, **plus**: if the list had a `template` and the update clears it, the template is stripped from every item currently in the list. |
 | `GET` | `/api/lists/:listId/items` | All items in the list, recursively including `Item.children` and `ItemGroup.group` members. Supports `?since=`. `404` if the list itself doesn't exist. |
-| `POST` | `/api/lists/:listId/items` | Create an item and add it to the list. Body: item fields; optional `"id"` (`400` if it already exists). Dispatches to `ItemGroup` if the body has a `"group"` key, else `Item`. Applies the list's `template` if set. Returns `201` + created item (raw `item.json`, not `to_schema_object`). |
-| `PUT` | `/api/lists/:listId/items/:itemId` | Merge fields into an existing item; ensures the list's template is applied first if missing; validates; saves. Returns `200` + `to_schema_object`. |
-| `PUT` | `/api/lists/:listId/addItem/:itemId` | Add an existing item to the list (applies template ref if set). `200`, no body. |
-| `PUT` | `/api/lists/:listId/removeItem/:itemId` | Remove an item from the list (strips template ref if set). `200`, no body. |
-| `POST` | `/api/lists/:listId/actions` | Create an `Action` and attach it to the list. Returns `201` + the **list** object (not the action). |
+| `POST` | `/api/lists/:listId/items` | Create an item and add it to the list. Body: item fields; optional `"id"` (`400` if it already exists). Dispatches to `ItemGroup` if the body has a `"group"` key, else `Item`. Applies the list's `template` if set. Returns `201` + created item (raw `item.json`, not `to_schema_object`). `404` if the list doesn't exist. |
+| `PUT` | `/api/lists/:listId/items/:itemId` | Merge fields into an existing item; ensures the list's template is applied first if missing; validates; saves. Returns `200` + `to_schema_object`. `404` if the list or item doesn't exist. |
+| `PUT` | `/api/lists/:listId/addItem/:itemId` | Add an existing item to the list (applies template ref if set). `200`, no body. `404` if the list or item doesn't exist. |
+| `PUT` | `/api/lists/:listId/removeItem/:itemId` | Remove an item from the list (strips template ref if set). `200`, no body. `404` if the list or item doesn't exist. |
+| `POST` | `/api/lists/:listId/actions` | Create an `Action` and attach it to the list. Returns `201` + the **list** object (not the action). `404` if the list doesn't exist. |
 
 See [List shape](#list-shape).
 
@@ -250,8 +250,8 @@ See [Item shape](#item-shape), [Instances](#instances-repeat-engagement), [Statu
 | Method | Path | Description |
 |---|---|---|
 | `GET` | `/api/itemGroups/forMembers?ids=a,b,c` | The groups claiming any of those item ids — the member → group lookup, which the schema has no back-pointer for. `[]` for ids in no group, and for no ids. Declared above the generated CRUD so Sinatra doesn't parse `forMembers` as an `:itemGroupId`. `200`. |
-| `PUT` | `/api/itemGroups/:groupId/addItem/:itemId` | `itemId` must be an existing `Item` (`400` otherwise). Appends to `group`. `200`. |
-| `PUT` | `/api/itemGroups/:groupId/removeItem/:itemId` | `400` if it's the last remaining member (groups require ≥1 item). `200`. |
+| `PUT` | `/api/itemGroups/:groupId/addItem/:itemId` | `itemId` must be an existing `Item` (`400` otherwise). Appends to `group`. `200`. `404` if the group doesn't exist. |
+| `PUT` | `/api/itemGroups/:groupId/removeItem/:itemId` | `400` if it's the last remaining member (groups require ≥1 item). `200`. `404` if the group doesn't exist. |
 
 See [ItemGroup shape](#itemgroup-shape).
 

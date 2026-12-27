@@ -43,6 +43,11 @@ class CollectionsApiTest < MinitestWrapper
     @collection2.save!
   end
 
+  def assert_error(status, message)
+    assert_equal status, last_response.status
+    assert_equal message, JSON.parse(last_response.body)['message']
+  end
+
   def test_remove_template
     assert_equal ['i', 'j'], @item.templates
     delete("/api/collections/col/templates/i")
@@ -124,6 +129,27 @@ class CollectionsApiTest < MinitestWrapper
     delete("/api/collections/col2/tags/t1")
     assert_nil @collection2.tags
   end
+
+  def test_unknown_collection_failure
+    get('/api/collections/NOT_FOUND/listItems')
+    assert_error 404, 'Collection (NOT_FOUND) Not Found'
+    %w[actions/x templates/i tags/t1].each do |path|
+      delete("/api/collections/NOT_FOUND/#{path}")
+      assert_error 404, 'Collection (NOT_FOUND) Not Found'
+    end
+  end
+
+  def test_remove_id_not_on_the_collection_failure
+    delete('/api/collections/col/actions/NOT_FOUND')
+    assert_error 400, "Collection (col) does not have an action with id 'NOT_FOUND'"
+    delete('/api/collections/col/templates/NOT_FOUND')
+    assert_error 400, "Collection (col) does not have a template with id 'NOT_FOUND'"
+    delete('/api/collections/col/tags/NOT_FOUND')
+    assert_error 400, "Collection (col) does not have a tag with id 'NOT_FOUND'"
+    delete('/api/collections/col/tags/%ff')
+    assert_error 400, "Collection (col) does not have a tag with id '\uFFFD'"
+  end
+
   def test_list_returns_only_collections_you_are_a_member_of
     Account.new({'id' => 'acct_a', 'name' => 'A'}).save!
     Account.new({'id' => 'acct_b', 'name' => 'B'}).save!

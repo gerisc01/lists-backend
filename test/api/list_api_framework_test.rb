@@ -2,6 +2,7 @@ require 'sinatra/base'
 require_relative '../minitest_wrapper'
 require 'rack/test'
 require_relative '../../src/api/helpers/list_api_framework'
+require_relative '../../src/exceptions_api'
 
 # class ListApiFrameworkTest < Minitest::Test
 class ListApiFrameworkTest < MinitestWrapper
@@ -48,11 +49,12 @@ class ListApiFrameworkTest < MinitestWrapper
     assert_equal @objs['1'].to_json, last_response.body
   end
 
-  def test_get_empty
+  def test_get_not_found_failure
     ListApiFrameworkTest::GenericClass.stubs(:get).returns(nil).once
     get '/api/objects/3'
     assert_equal 404, last_response.status
-    assert_equal "", last_response.body
+    assert_equal({'error' => 'Not Found', 'message' => 'ListApiFrameworkTest::GenericClass (3) Not Found'},
+                 JSON.parse(last_response.body))
   end
 
   # list
@@ -121,7 +123,7 @@ class ListApiFrameworkTest < MinitestWrapper
     end
   end
 
-  class TestSinatraApp < Sinatra::Base
+  class TestSinatraApp < Api
     register Sinatra::ListApiFramework
 
     set :show_exceptions => :after_handler

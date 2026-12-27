@@ -26,6 +26,7 @@ class Api < Sinatra::Base
   get '/api/collections/:collectionId/listItems' do
     collection_id = params['collectionId']
     collection = Collection.get(collection_id)
+    raise ListError::NotFound, "Collection (#{collection_id}) Not Found" if collection.nil?
     items = []
     collection.lists.each do |list_id|
       list = List.get(list_id)
@@ -51,9 +52,9 @@ class Api < Sinatra::Base
     collection_id = params['collectionId']
     collection = Collection.get(collection_id)
     if collection.nil?
-      status 404
+      raise ListError::NotFound, "Collection (#{collection_id}) Not Found"
     elsif collection.actions.nil? || !collection.actions.include?(params['actionId'])
-      status 400
+      raise ListError::BadRequest, "Collection (#{collection_id}) does not have an action with id '#{params['actionId']}'"
     else
       collection.lists.each do |list_id|
         list = List.get(list_id)
@@ -79,11 +80,10 @@ class Api < Sinatra::Base
     collection_id = params['collectionId']
     collection = Collection.get(collection_id)
     if collection.nil?
-      status 404
+      raise ListError::NotFound, "Collection (#{collection_id}) Not Found"
     elsif collection.templates.nil? || !collection.templates.include?(params['templateId'])
-      status 400
+      raise ListError::BadRequest, "Collection (#{collection_id}) does not have a template with id '#{params['templateId']}'"
     else
-      items = []
       collection.lists.each do |list_id|
         list = List.get(list_id)
         if list.template == params['templateId']
@@ -106,9 +106,9 @@ class Api < Sinatra::Base
     collection_id = params['collectionId']
     collection = Collection.get(collection_id)
     if collection.nil?
-      status 404
+      raise ListError::NotFound, "Collection (#{collection_id}) Not Found"
     elsif collection.tags.nil? || !collection.tags.include?(params['tagId'])
-      status 400
+      raise ListError::BadRequest, "Collection (#{collection_id}) does not have a tag with id '#{params['tagId']}'"
     else
       collection.lists.each do |list_id|
         list = List.get(list_id)

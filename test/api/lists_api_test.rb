@@ -38,6 +38,11 @@ class ListApiTest < MinitestWrapper
     @action.save!
   end
 
+  def assert_not_found(message)
+    assert_equal 404, last_response.status
+    assert_equal message, JSON.parse(last_response.body)['message']
+  end
+
   # add item
   def test_add_item
     put('/api/lists/a/addItem/1')
@@ -195,6 +200,32 @@ class ListApiTest < MinitestWrapper
     post('/api/lists/a/actions', @action.json.to_json, {"Content-Type" => "application/json"})
     assert_equal 201, last_response.status
     assert_equal  @list.json.to_json, last_response.body
+  end
+
+  def test_unknown_list_failure
+    put('/api/lists/NOT_FOUND/addItem/1')
+    assert_not_found 'List (NOT_FOUND) Not Found'
+    put('/api/lists/NOT_FOUND/removeItem/1')
+    assert_not_found 'List (NOT_FOUND) Not Found'
+    post('/api/lists/NOT_FOUND/items', {'name' => 'New Item'}.to_json, {"Content-Type" => "application/json"})
+    assert_not_found 'List (NOT_FOUND) Not Found'
+    put('/api/lists/NOT_FOUND/items/1', {'name' => 'New Name'}.to_json, {"Content-Type" => "application/json"})
+    assert_not_found 'List (NOT_FOUND) Not Found'
+  end
+
+  def test_unknown_item_failure
+    put('/api/lists/a/addItem/NOT_FOUND')
+    assert_not_found 'Item (NOT_FOUND) Not Found'
+    put('/api/lists/a/removeItem/NOT_FOUND')
+    assert_not_found 'Item (NOT_FOUND) Not Found'
+    put('/api/lists/a/items/NOT_FOUND', {'name' => 'New Name'}.to_json, {"Content-Type" => "application/json"})
+    assert_not_found 'Item (NOT_FOUND) Not Found'
+  end
+
+  def test_list_add_action_unknown_list_failure
+    post('/api/lists/NOT_FOUND/actions', @action.json.merge('id' => 'b').to_json, {"Content-Type" => "application/json"})
+    assert_not_found 'List (NOT_FOUND) Not Found'
+    assert_equal ['a'], Action.list.map(&:id)
   end
 
 end

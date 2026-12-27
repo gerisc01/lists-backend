@@ -16,6 +16,7 @@ class Api < Sinatra::Base
 
   put '/api/itemGroups/:groupId/addItem/:itemId' do
     item_group = ItemGroup.get(params['groupId'])
+    raise ListError::NotFound, "ItemGroup (#{params['groupId']}) Not Found" if item_group.nil?
     raise ListError::BadRequest, "Can't add a group item for an item that doesn't exist" if !Item.exist?(params['itemId'])
     item_group.add_group(params['itemId'])
     item_group.save!
@@ -24,6 +25,7 @@ class Api < Sinatra::Base
 
   put '/api/itemGroups/:groupId/removeItem/:itemId' do
     item_group = ItemGroup.get(params['groupId'])
+    raise ListError::NotFound, "ItemGroup (#{params['groupId']}) Not Found" if item_group.nil?
     raise ListError::BadRequest, "Can't remove an item if it is the only item remaining in the group" if item_group.group.length == 1
     item_group.remove_group(params['itemId'])
     item_group.save!

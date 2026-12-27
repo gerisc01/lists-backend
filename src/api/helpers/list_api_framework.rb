@@ -33,9 +33,8 @@ module Sinatra
 
     def schema_endpoint_get(clazz, id, since)
       instance = clazz.get(id)
-      if instance.nil?
-        status 404
-      elsif !since.nil? && instance.json['updated_at'] < since
+      raise ListError::NotFound, "#{clazz.to_s} (#{id}) Not Found" if instance.nil?
+      if !since.nil? && instance.json['updated_at'] < since
         status 204
       else
         status 200
